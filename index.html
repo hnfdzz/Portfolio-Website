@@ -15,8 +15,16 @@
     
     <!-- Three.js 3D Library CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- GSAP + ScrollTrigger CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <!-- Motion One (Framer Motion Vanilla JS Equivalent) CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/motion@10.18.0/dist/motion.js"></script>
     
-    <!-- Custom Modular CSS -->
+    <!-- Custom Modular CSS (Sesuaikan path jika folder css ada di luar assets) -->
+    <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -44,26 +52,26 @@
         </div>
     </header>
 
-    <!-- HERO SECTION (WITH THREE.JS 3D BACKGROUND) -->
+    <!-- HERO SECTION (WITH THREE.JS 3D PLANET BACKGROUND) -->
     <section id="hero" class="hero">
         <div id="canvas3dContainer"></div>
 
         <div class="hero-content">
-            <div class="hero-badge">
+            <div class="hero-badge gsap-hero">
                 <i data-lucide="sparkles" style="width: 16px;"></i>
                 <span>Portofolio Interaktif 3D</span>
             </div>
 
-            <h1 class="hero-title">
+            <h1 class="hero-title gsap-hero">
                 Mengembangkan Solusi Perangkat Lunak & Sistem Terdistribusi <br>
-                <span class="text-stroke" id="heroInteractiveText" data-words='["Fullstack Web", "Embedded Systems", "Microservices"]'>Fullstack Web</span><span class="cursor-blink">|</span>
+                <span class="text-stroke" id="heroInteractiveText" data-words='["Fullstack Web", "Embedded Systems", "Microservices", "AI & Data Science"]'>Fullstack Web</span><span class="cursor-blink">|</span>
             </h1>
 
-            <p class="hero-subtitle">
+            <p class="hero-subtitle gsap-hero">
                 Fokus pada pengembangan aplikasi web performa tinggi, sistem berbasis sensor/embedded, arsitektur microservice, dan implementasi algoritma terstruktur.
             </p>
 
-            <div class="hero-card">
+            <div class="hero-card gsap-hero">
                 <div class="avatar-wrapper">
                     <img src="assets/images/profile.jpg" alt="Foto Profil" class="avatar-img" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'">
                 </div>
@@ -77,17 +85,20 @@
                 </div>
             </div>
 
-            <div class="hero-bottom-bar">
+            <div class="hero-bottom-bar gsap-hero">
                 <span class="hero-controls-title">Kategori Proyek Utama</span>
                 <div class="planet-nav">
                     <button class="filter-btn active" data-filter="all">
                         <i data-lucide="layers" style="width: 16px;"></i> Semua
                     </button>
-                    <button class="filter-btn" data-filter="web">
+                    <button class="filter-btn" data-filter="software">
                         <i data-lucide="globe" style="width: 16px;"></i> Web & App
                     </button>
                     <button class="filter-btn" data-filter="system">
                         <i data-lucide="cpu" style="width: 16px;"></i> System & IoT
+                    </button>
+                    <button class="filter-btn" data-filter="ai">
+                        <i data-lucide="bot" style="width: 16px;"></i> AI & Data
                     </button>
                 </div>
 
@@ -98,95 +109,46 @@
         </div>
     </section>
 
-    <!-- PROJECTS SECTION -->
+    <!-- PROJECTS SECTION (INSTAGRAM-STYLE HORIZONTAL SCROLL FEED) -->
     <section id="projects">
-        <div class="section-header">
+        <div class="section-header gsap-reveal">
             <div class="section-badge">
                 <i data-lucide="folder-git-2" style="width: 14px;"></i>
-                <span>Hasil Karya</span>
+                <span>Project Feed</span>
             </div>
             <h2 class="section-title">Proyek Pilihan (Featured Projects)</h2>
-            <p style="color: var(--text-muted);">Eksplorasi berbagai proyek web fullstack, microservice dashboard, hingga embedded signal processing.</p>
+            <p style="color: var(--text-muted);">Geser ke samping untuk melihat demo visual, arsitektur sistem, dan teknologi di balik setiap proyek.</p>
         </div>
 
-        <div id="projectsGrid" class="projects-grid">
-            
-            <!-- Proyek 1: SpendWise Studio -->
-            <div class="project-card">
-                <div class="project-card-header">
-                    <span class="project-tag">Fullstack Web</span>
-                    <i data-lucide="wallet" class="project-icon"></i>
-                </div>
-                <h3 class="project-title">SpendWise Studio</h3>
-                <p class="project-desc">
-                    Aplikasi web penjelajah dan pelacak keuangan fullstack dengan sistem autentikasi aman serta penyajian wawasan finansial secara real-time.
-                </p>
-                <div class="project-tech-stack">
-                    <span>Next.js</span>
-                    <span>TypeScript</span>
-                    <span>PostgreSQL</span>
-                    <span>Prisma</span>
-                    <span>NextAuth</span>
-                </div>
+        <!-- Filter & Navigasi Carousel -->
+        <div class="ig-feed-controls gsap-reveal">
+            <div class="ig-filter-pills">
+                <button class="filter-btn active" data-filter="all">Semua</button>
+                <button class="filter-btn" data-filter="software">Software & Web</button>
+                <button class="filter-btn" data-filter="system">Systems & Cloud</button>
+                <button class="filter-btn" data-filter="ai">AI & Data</button>
             </div>
-
-            <!-- Proyek 2: E-Cafe System -->
-            <div class="project-card">
-                <div class="project-card-header">
-                    <span class="project-tag">Web Application</span>
-                    <i data-lucide="coffee" class="project-icon"></i>
-                </div>
-                <h3 class="project-title">E-Cafe System</h3>
-                <p class="project-desc">
-                    Platform pemesanan kafe interaktif yang dilengkapi dengan identitas visual empat warna kustom untuk meningkatkan pengalaman pengguna (UX).
-                </p>
-                <div class="project-tech-stack">
-                    <span>Next.js</span>
-                    <span>TypeScript</span>
-                    <span>Tailwind CSS</span>
-                </div>
+            <div class="ig-nav-arrows">
+                <button id="scrollLeftBtn" class="ig-arrow-btn" aria-label="Geser Kiri">
+                    <i data-lucide="chevron-left"></i>
+                </button>
+                <button id="scrollRightBtn" class="ig-arrow-btn" aria-label="Geser Kanan">
+                    <i data-lucide="chevron-right"></i>
+                </button>
             </div>
+        </div>
 
-            <!-- Proyek 3: ResiliOps -->
-            <div class="project-card">
-                <div class="project-card-header">
-                    <span class="project-tag">Cloud & Microservices</span>
-                    <i data-lucide="shield-alert" class="project-icon"></i>
-                </div>
-                <h3 class="project-title">ResiliOps</h3>
-                <p class="project-desc">
-                    Dashboard resiliensi microservice dan chaos engineering yang mengimplementasikan Redis-backed circuit breaker untuk toleransi kesalahan sistem (fault tolerance).
-                </p>
-                <div class="project-tech-stack">
-                    <span>FastAPI</span>
-                    <span>Redis</span>
-                    <span>Next.js</span>
-                </div>
+        <!-- Horizontal Scroll Container ala Instagram Feed -->
+        <div class="ig-carousel-wrapper">
+            <div id="projectsGrid" class="ig-horizontal-track">
+                <!-- Di-render secara dinamis oleh js/projects.js & js/main.js -->
             </div>
-
-            <!-- Proyek 4: WeeView -->
-            <div class="project-card">
-                <div class="project-card-header">
-                    <span class="project-tag">Embedded & Signal Processing</span>
-                    <i data-lucide="wifi" class="project-icon"></i>
-                </div>
-                <h3 class="project-title">WeeView</h3>
-                <p class="project-desc">
-                    Sistem berbasis WiFi CSI (Channel State Information) untuk deteksi keberadaan manusia dan estimasi pose menggunakan pemrosesan sinyal terintegrasi pada mikrokontroler ESP32-S3.
-                </p>
-                <div class="project-tech-stack">
-                    <span>Rust</span>
-                    <span>ESP32-S3</span>
-                    <span>Signal Processing</span>
-                </div>
-            </div>
-
         </div>
     </section>
 
     <!-- EXPERIENCE SECTION -->
     <section id="experience">
-        <div class="section-header">
+        <div class="section-header gsap-reveal">
             <div class="section-badge">
                 <i data-lucide="briefcase" style="width: 14px;"></i>
                 <span>Jejak Karir</span>
@@ -194,7 +156,7 @@
             <h2 class="section-title">Pengalaman Organisasi & Kepemimpinan</h2>
         </div>
 
-        <div class="exp-stats-bar">
+        <div class="exp-stats-bar gsap-reveal">
             <div>
                 <span class="exp-stat-num">1 Tahun</span>
                 <span class="exp-stat-label">Pengalaman Coding</span>
@@ -210,9 +172,8 @@
         </div>
 
         <div class="experience-grid">
-            
             <!-- Pengalaman Kuliah: President University -->
-            <div class="exp-card full-width-card">
+            <div class="exp-card full-width-card gsap-reveal">
                 <div class="exp-card-header">
                     <span class="exp-tag tag-lead">President University</span>
                     <span class="exp-date">2024 - Sekarang</span>
@@ -247,7 +208,7 @@
             </div>
 
             <!-- Pengalaman SMA: SMAIT Insantama Bogor -->
-            <div class="exp-card full-width-card">
+            <div class="exp-card full-width-card gsap-reveal">
                 <div class="exp-card-header">
                     <span class="exp-tag tag-lead">SMAIT Insantama Bogor</span>
                     <span class="exp-date">Masa SMA</span>
@@ -273,13 +234,12 @@
                     </div>
                 </div>
             </div>
-
         </div>
     </section>
 
     <!-- ACHIEVEMENTS SECTION -->
     <section id="achievements">
-        <div class="section-header">
+        <div class="section-header gsap-reveal">
             <div class="section-badge">
                 <i data-lucide="award" style="width: 14px;"></i>
                 <span>Pencapaian</span>
@@ -288,9 +248,8 @@
         </div>
 
         <div class="experience-grid">
-            <div class="exp-card full-width-card">
+            <div class="exp-card full-width-card gsap-reveal">
                 <div class="exp-roles">
-                    
                     <div class="role-badge">
                         <i data-lucide="trophy" style="width: 20px; color: #f59e0b;"></i>
                         <div>
@@ -314,7 +273,6 @@
                             <span>Sertifikat kelulusan alur belajar teknologi informasi dari Dicoding Indonesia.</span>
                         </div>
                     </div>
-
                 </div>
             </div>
         </div>
@@ -322,7 +280,7 @@
 
     <!-- ABOUT SECTION -->
     <section id="about">
-        <div class="about-container">
+        <div class="about-container gsap-reveal">
             <div class="about-left-card">
                 <div class="section-badge">
                     <i data-lucide="user" style="width: 14px;"></i>
@@ -387,7 +345,7 @@
 
     <!-- CONTACT SECTION -->
     <section id="contact">
-        <div class="contact-container">
+        <div class="contact-container gsap-reveal">
             <div class="section-badge">
                 <i data-lucide="mail" style="width: 14px;"></i>
                 <span>Komunikasi</span>
@@ -396,7 +354,7 @@
             <p class="contact-subtitle">Punya ide proyek menarik atau ingin berdiskusi seputar peluang kerja sama? Jangan ragu untuk menghubungi saya.</p>
 
             <div class="contact-cards-grid">
-                <a href="mailto:email@domain.com" class="contact-card">
+                <a href="mailto:abdurrahmanhaniff39@gmail.com" class="contact-card">
                     <div class="contact-card-icon">
                         <i data-lucide="mail" style="width: 20px;"></i>
                     </div>
@@ -434,11 +392,11 @@
 
     <!-- FOOTER -->
     <footer class="footer">
-        <p>&copy; 2026 Developer Portfolio. Built with HTML5, CSS3, Three.js & JavaScript.</p>
+        <p>&copy; 2026 Hanif Hafidz Abdurrahman. Built with HTML5, CSS3, Three.js, GSAP & Motion.</p>
     </footer>
 
-    <!-- Custom Scripts -->
-    <script src="js/projects.js"></script>
-    <script src="js/main.js"></script>
+    <!-- Custom Scripts (Sesuaikan path jika folder js ada di luar assets) -->
+    <script src="assets/js/projects.js"></script>
+    <script src="assets/js/main.js"></script>
 </body>
 </html>
