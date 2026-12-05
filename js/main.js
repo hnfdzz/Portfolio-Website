@@ -7,9 +7,122 @@
         gsap.registerPlugin(ScrollTrigger);
     }
 
-    // ==========================================
-    // 1. THREE.JS 3D SPACE & PLANET BACKGROUND + GSAP PARALLAX
-    // ==========================================
+    function initGlobalStarfieldAndMeteors() {
+        const starCanvas = document.getElementById("globalStarsCanvas");
+        if (!starCanvas) return;
+
+        const ctx = starCanvas.getContext("2d");
+        let w = (starCanvas.width = window.innerWidth);
+        let h = (starCanvas.height = window.innerHeight);
+
+        window.addEventListener("resize", () => {
+            w = starCanvas.width = window.innerWidth;
+            h = starCanvas.height = window.innerHeight;
+        });
+
+        const starCount = Math.min(180, Math.floor((w * h) / 9000));
+        const stars = Array.from({ length: starCount }, () => ({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            radius: Math.random() * 1.5 + 0.4,
+            alpha: Math.random() * 0.7 + 0.2,
+            twinkleSpeed: (Math.random() * 0.015 + 0.005) * (Math.random() < 0.5 ? 1 : -1),
+            driftY: Math.random() * 0.12 + 0.03
+        }));
+
+        const shootingStars = [];
+
+        function spawnShootingStar() {
+            const startX = Math.random() * (w * 1.1);
+            const startY = Math.random() * (h * 0.45);
+            const angle = (Math.PI / 180) * (32 + Math.random() * 12);
+            const speed = 11 + Math.random() * 7;
+
+            shootingStars.push({
+                x: startX,
+                y: startY,
+                vx: -Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                length: 110 + Math.random() * 90,
+                alpha: 1,
+                decay: 0.014 + Math.random() * 0.008
+            });
+        }
+
+        setTimeout(spawnShootingStar, 1200);
+        setInterval(() => {
+            if (document.visibilityState === "visible" && shootingStars.length < 3) {
+                spawnShootingStar();
+            }
+        }, 2800);
+
+        function drawStarLayer() {
+            ctx.clearRect(0, 0, w, h);
+
+            const isLight = document.documentElement.getAttribute("data-theme") === "light";
+            const starRGB = isLight ? "37, 99, 235" : "147, 197, 253";
+
+            for (let i = 0; i < stars.length; i++) {
+                const s = stars[i];
+                s.alpha += s.twinkleSpeed;
+                if (s.alpha > 0.95 || s.alpha < 0.15) {
+                    s.twinkleSpeed *= -1;
+                }
+
+                s.y -= s.driftY;
+                if (s.y < 0) {
+                    s.y = h;
+                    s.x = Math.random() * w;
+                }
+
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${starRGB}, ${s.alpha.toFixed(2)})`;
+                ctx.fill();
+            }
+
+            for (let i = shootingStars.length - 1; i >= 0; i--) {
+                const m = shootingStars[i];
+                m.x += m.vx;
+                m.y += m.vy;
+                m.alpha -= m.decay;
+
+                if (m.alpha <= 0 || m.x < -200 || m.y > h + 200) {
+                    shootingStars.splice(i, 1);
+                    continue;
+                }
+
+                const mag = Math.hypot(m.vx, m.vy);
+                const tailX = m.x - (m.vx / mag) * m.length;
+                const tailY = m.y - (m.vy / mag) * m.length;
+
+                const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+                grad.addColorStop(0, isLight ? `rgba(37, 99, 235, ${m.alpha})` : `rgba(255, 255, 255, ${m.alpha})`);
+                grad.addColorStop(0.35, `rgba(96, 165, 250, ${(m.alpha * 0.65).toFixed(2)})`);
+                grad.addColorStop(1, "rgba(96, 165, 250, 0)");
+
+                ctx.beginPath();
+                ctx.moveTo(m.x, m.y);
+                ctx.lineTo(tailX, tailY);
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 2.2;
+                ctx.lineCap = "round";
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(m.x, m.y, 2.3, 0, Math.PI * 2);
+                ctx.fillStyle = isLight ? `rgba(37, 99, 235, ${m.alpha})` : `rgba(255, 255, 255, ${m.alpha})`;
+                ctx.fill();
+            }
+
+            requestAnimationFrame(drawStarLayer);
+        }
+
+        drawStarLayer();
+    }
+
+    initGlobalStarfieldAndMeteors();
+
     function init3DSpace() {
         const container = document.getElementById("canvas3dContainer");
         if (!container || typeof THREE === "undefined") return;
@@ -27,7 +140,6 @@
         container.innerHTML = "";
         container.appendChild(renderer.domElement);
 
-        // Starfield
         const starsCount = 1400;
         const starGeometry = new THREE.BufferGeometry();
         const starPositions = new Float32Array(starsCount * 3);
@@ -48,7 +160,6 @@
         const starField = new THREE.Points(starGeometry, starMaterial);
         scene.add(starField);
 
-        // Planet Globe + Orbit Ring
         const planetGroup = new THREE.Group();
 
         const coreGeo = new THREE.IcosahedronGeometry(4.2, 2);
@@ -134,9 +245,6 @@
 
     init3DSpace();
 
-    // ==========================================
-    // 2. GSAP HERO & SECTION SCROLL ANIMATIONS
-    // ==========================================
     function initGSAPAnimations() {
         if (typeof gsap === "undefined") return;
 
@@ -171,9 +279,6 @@
 
     initGSAPAnimations();
 
-    // ==========================================
-    // 3. TYPING EFFECT PADA HERO TITLE
-    // ==========================================
     const interactiveText = document.getElementById("heroInteractiveText");
     if (interactiveText) {
         const words = JSON.parse(interactiveText.getAttribute("data-words") || '["Fullstack Web"]');
@@ -208,9 +313,6 @@
         setTimeout(typeLoop, 2200);
     }
 
-    // ==========================================
-    // 4. HEADER SCROLL & THEME TOGGLE
-    // ==========================================
     const headerElement = document.querySelector("header");
     if (headerElement) {
         let lastScrollY = window.scrollY;
@@ -245,9 +347,6 @@
         });
     }
 
-    // ==========================================
-    // 5. SINGLE INSTAGRAM CAROUSEL POST (SWIPE LEFT/RIGHT)
-    // ==========================================
     const projectsGrid = document.getElementById("projectsGrid");
     const likedState = {};
     const savedState = {};
@@ -263,7 +362,6 @@
 
         let currentIndex = 0;
 
-        // Placeholder SVG lokal jika screenshot belum ditaruh di assets/images/projects/
         const createFallbackSVG = (title, category) => {
             const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='800' height='600' viewBox='0 0 800 600'>
                 <defs>
@@ -283,7 +381,6 @@
 
         projectsGrid.innerHTML = `
             <article class="ig-single-post">
-                <!-- Header Akun -->
                 <div class="ig-post-header">
                     <div class="ig-user-info">
                         <div class="ig-avatar-ring">
@@ -302,7 +399,6 @@
                     </a>
                 </div>
 
-                <!-- Area Foto Swipeable ala Instagram -->
                 <div class="ig-carousel-viewport" id="igViewport">
                     <div class="ig-slides-track" id="igSlidesTrack">
                         ${filtered.map(proj => `
@@ -312,10 +408,8 @@
                         `).join('')}
                     </div>
 
-                    <!-- Indikator Slide Pojok Kanan Atas (1/10) -->
                     <span class="ig-slide-badge" id="igSlideCounter">1/${filtered.length}</span>
 
-                    <!-- Tombol Panah Kiri & Kanan di Dalam Foto -->
                     ${filtered.length > 1 ? `
                         <button type="button" class="ig-inner-arrow prev hidden" id="igPrevSlide" aria-label="Foto Sebelumnya">
                             <i data-lucide="chevron-left"></i>
@@ -325,13 +419,11 @@
                         </button>
                     ` : ''}
 
-                    <!-- Animasi Love saat Double Tap -->
                     <div class="ig-heart-burst" id="igHeartBurst">
                         <i data-lucide="heart" style="width:72px; height:72px; fill:#ef4444; color:#ef4444;"></i>
                     </div>
                 </div>
 
-                <!-- Bar Ikon Aksi + Dots Indikator IG -->
                 <div class="ig-actions">
                     <div class="ig-actions-left">
                         <button type="button" class="ig-action-btn" id="igLikeBtn" aria-label="Like Project">
@@ -345,7 +437,6 @@
                         </a>
                     </div>
 
-                    <!-- Titik Indikator Slide di Tengah -->
                     <div class="ig-dots" id="igDots">
                         ${filtered.map((_, i) => `
                             <button type="button" class="ig-dot ${i === 0 ? 'active' : ''}" data-index="${i}" aria-label="Slide ${i + 1}"></button>
@@ -357,7 +448,6 @@
                     </button>
                 </div>
 
-                <!-- Jumlah Suka, Caption & Hashtag yang Dinamis -->
                 <div class="ig-body" id="igCaptionBody">
                     <div class="ig-likes"><span id="igLikeCount">${filtered[0].likes}</span> suka</div>
                     <p class="ig-caption">
@@ -402,15 +492,12 @@
             const item = filtered[currentIndex];
             track.style.transform = `translateX(-${currentIndex * 100}%)`;
 
-            // Update counter & dots
             counterEl.textContent = `${currentIndex + 1}/${filtered.length}`;
             dots.forEach((dot, i) => dot.classList.toggle("active", i === currentIndex));
 
-            // Sembunyikan panah kiri di slide pertama & panah kanan di slide terakhir (persis IG)
             if (prevBtn) prevBtn.classList.toggle("hidden", currentIndex === 0);
             if (nextBtn) nextBtn.classList.toggle("hidden", currentIndex === filtered.length - 1);
 
-            // Update info proyek
             handleEl.textContent = item.handle;
             categoryEl.textContent = item.categoryLabel;
             demoLinkEl.href = item.demoUrl;
@@ -419,7 +506,6 @@
             descEl.textContent = item.description;
             tagsEl.innerHTML = item.tags.map(t => `<span class="ig-tag">#${t.replace(/\s+/g, '')}</span>`).join(' ');
 
-            // Status Like & Bookmark per proyek
             const isLiked = !!likedState[item.id];
             const isSaved = !!savedState[item.id];
             likeBtn.classList.toggle("liked", isLiked);
@@ -440,7 +526,6 @@
             });
         });
 
-        // Like & Bookmark
         function triggerLike(forceTrue = false) {
             const item = filtered[currentIndex];
             if (forceTrue && likedState[item.id]) return;
@@ -467,14 +552,12 @@
             }
         });
 
-        // Double Tap pada foto untuk Like
         viewport.addEventListener("dblclick", () => {
             triggerLike(true);
             heartBurst.classList.add("active");
             setTimeout(() => heartBurst.classList.remove("active"), 700);
         });
 
-        // Touch & Mouse Swipe Gesture (Geser Jari / Mouse persis Instagram)
         let startX = 0;
         let currentTranslate = 0;
         let isDragging = false;
@@ -519,7 +602,6 @@
         window.addEventListener("mousemove", (e) => onDragMove(e.clientX));
         window.addEventListener("mouseup", (e) => onDragEnd(e.clientX));
 
-        // Sinkronkan tombol panah luar (jika ada di header controls)
         const outerLeftBtn = document.getElementById("scrollLeftBtn");
         const outerRightBtn = document.getElementById("scrollRightBtn");
         if (outerLeftBtn) outerLeftBtn.onclick = () => goToSlide(currentIndex - 1);
@@ -554,4 +636,4 @@
             }
         });
     });
-});
+})
