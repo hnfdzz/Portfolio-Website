@@ -1,4 +1,9 @@
 ﻿document.addEventListener("DOMContentLoaded", () => {
+    // 0. Render Ikon Lucide paling awal agar semua ikon langsung muncul
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+
     // Daftarkan plugin GSAP ScrollTrigger
     if (typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
         gsap.registerPlugin(ScrollTrigger);
@@ -7,25 +12,21 @@
     // ==========================================
     // 1. THREE.JS 3D SPACE & PLANET BACKGROUND + GSAP PARALLAX
     // ==========================================
-    let planetGroupRef = null;
-    let starFieldRef = null;
-
     function init3DSpace() {
         const container = document.getElementById("canvas3dContainer");
         if (!container || typeof THREE === "undefined") return;
 
+        const width = container.clientWidth || window.innerWidth;
+        const height = container.clientHeight || window.innerHeight;
+
         const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(
-            60,
-            container.clientWidth / container.clientHeight,
-            0.1,
-            1000
-        );
+        const camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 1000);
         camera.position.z = 15;
 
         const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setSize(width, height);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.innerHTML = "";
         container.appendChild(renderer.domElement);
 
         // A. STARFIELD (Partikel Bintang)
@@ -48,7 +49,6 @@
         });
         const starField = new THREE.Points(starGeometry, starMaterial);
         scene.add(starField);
-        starFieldRef = starField;
 
         // B. PLANET GLOBE (Wireframe Sphere + Orbit Ring)
         const planetGroup = new THREE.Group();
@@ -75,7 +75,6 @@
         planetGroup.add(orbitRing);
 
         scene.add(planetGroup);
-        planetGroupRef = planetGroup;
 
         // GSAP Intro & ScrollTrigger pada 3D Planet
         if (typeof gsap !== "undefined") {
@@ -129,9 +128,11 @@
 
         window.addEventListener("resize", () => {
             if (!container) return;
-            camera.aspect = container.clientWidth / container.clientHeight;
+            const w = container.clientWidth || window.innerWidth;
+            const h = container.clientHeight || window.innerHeight;
+            camera.aspect = w / h;
             camera.updateProjectionMatrix();
-            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setSize(w, h);
         });
     }
 
@@ -143,7 +144,6 @@
     function initGSAPAnimations() {
         if (typeof gsap === "undefined") return;
 
-        // Hero Stagger Entrance
         gsap.from(".gsap-hero", {
             y: 35,
             opacity: 0,
@@ -153,7 +153,6 @@
             clearProps: "transform"
         });
 
-        // Scroll-triggered reveal untuk setiap section
         if (typeof ScrollTrigger !== "undefined") {
             gsap.utils.toArray(".gsap-reveal").forEach((elem) => {
                 gsap.fromTo(elem,
@@ -267,7 +266,6 @@
             const postCard = document.createElement("article");
             postCard.className = "ig-post-card";
             postCard.innerHTML = `
-                <!-- IG Header -->
                 <div class="ig-post-header">
                     <div class="ig-user-info">
                         <div class="ig-avatar-ring">
@@ -283,7 +281,6 @@
                     </a>
                 </div>
 
-                <!-- IG Demo Image Preview (Double click to like!) -->
                 <div class="ig-media-box" data-id="${project.id}">
                     <img src="${project.image}" alt="${project.title}" loading="lazy">
                     <div class="ig-heart-burst">
@@ -292,7 +289,6 @@
                     <span class="ig-slide-badge">${idx + 1}/${filtered.length}</span>
                 </div>
 
-                <!-- IG Action Icons -->
                 <div class="ig-actions">
                     <div class="ig-actions-left">
                         <button class="ig-action-btn like-btn" aria-label="Like Project">
@@ -310,7 +306,6 @@
                     </button>
                 </div>
 
-                <!-- IG Likes & Caption -->
                 <div class="ig-body">
                     <div class="ig-likes"><span class="like-count">${project.likes}</span> suka</div>
                     <p class="ig-caption">
@@ -329,7 +324,6 @@
             lucide.createIcons();
         }
 
-        // Animasi staggered masuk dengan GSAP saat filter berubah
         if (typeof gsap !== "undefined") {
             gsap.fromTo(".ig-post-card",
                 { opacity: 0, scale: 0.92, x: 30 },
@@ -340,7 +334,6 @@
         bindInstagramInteractions();
     }
 
-    // Interaksi Like (Klik & Double-Click Gambar) + Motion Spring
     function bindInstagramInteractions() {
         document.querySelectorAll(".ig-post-card").forEach(card => {
             const likeBtn = card.querySelector(".like-btn");
@@ -382,7 +375,6 @@
 
     renderProjects("all");
 
-    // Sinkronisasi Semua Tombol Filter (baik di Hero maupun di atas Feed Proyek)
     const allFilterButtons = document.querySelectorAll(".filter-btn");
     allFilterButtons.forEach(btn => {
         btn.addEventListener("click", () => {
@@ -394,12 +386,10 @@
 
             renderProjects(filterValue);
 
-            // Reset posisi scroll horizontal ke kiri
             if (projectsGrid) {
                 projectsGrid.scrollTo({ left: 0, behavior: "smooth" });
             }
 
-            // Jika diklik dari Hero, scroll halus menuju section #projects
             if (btn.closest(".hero-bottom-bar")) {
                 const projectSection = document.getElementById("projects");
                 if (projectSection) {
@@ -409,7 +399,6 @@
         });
     });
 
-    // Tombol Navigasi Panah Kiri / Kanan Carousel
     const scrollLeftBtn = document.getElementById("scrollLeftBtn");
     const scrollRightBtn = document.getElementById("scrollRightBtn");
 
@@ -425,7 +414,6 @@
         });
     }
 
-    // Drag-to-Scroll dengan Mouse pada Track Horizontal
     if (projectsGrid) {
         let isDown = false;
         let startX;

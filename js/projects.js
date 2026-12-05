@@ -1,9 +1,4 @@
-﻿// File: assets/js/projects.js
-
-const projectsData = [
-    // ==========================================
-    // 1. PROYEK UTAMA (FEATURED PROJECTS)
-    // ==========================================
+﻿const projectsData = [
     {
         id: "spendwise",
         title: "SpendWise Studio",
@@ -56,10 +51,6 @@ const projectsData = [
         demoUrl: "https://github.com/hnfdzz",
         icon: "wifi"
     },
-
-    // ==========================================
-    // 2. PROYEK LAINNYA & AI / DATA SCIENCE
-    // ==========================================
     {
         id: "ai-1",
         title: "AI Medical Assistant & Diagnostics",
