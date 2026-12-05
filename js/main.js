@@ -1,10 +1,8 @@
 ﻿document.addEventListener("DOMContentLoaded", () => {
-    // 0. Render Ikon Lucide paling awal agar semua ikon langsung muncul
     if (window.lucide) {
         lucide.createIcons();
     }
 
-    // Daftarkan plugin GSAP ScrollTrigger
     if (typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
         gsap.registerPlugin(ScrollTrigger);
     }
@@ -29,7 +27,7 @@
         container.innerHTML = "";
         container.appendChild(renderer.domElement);
 
-        // A. STARFIELD (Partikel Bintang)
+        // Starfield
         const starsCount = 1400;
         const starGeometry = new THREE.BufferGeometry();
         const starPositions = new Float32Array(starsCount * 3);
@@ -50,7 +48,7 @@
         const starField = new THREE.Points(starGeometry, starMaterial);
         scene.add(starField);
 
-        // B. PLANET GLOBE (Wireframe Sphere + Orbit Ring)
+        // Planet Globe + Orbit Ring
         const planetGroup = new THREE.Group();
 
         const coreGeo = new THREE.IcosahedronGeometry(4.2, 2);
@@ -76,7 +74,6 @@
 
         scene.add(planetGroup);
 
-        // GSAP Intro & ScrollTrigger pada 3D Planet
         if (typeof gsap !== "undefined") {
             gsap.from(planetGroup.scale, {
                 x: 0.2, y: 0.2, z: 0.2,
@@ -97,7 +94,6 @@
             }
         }
 
-        // C. INTERAKTIVITAS MOUSE PARALLAX
         let mouseX = 0;
         let mouseY = 0;
         let targetX = 0;
@@ -250,130 +246,294 @@
     }
 
     // ==========================================
-    // 5. INSTAGRAM-STYLE HORIZONTAL PROJECT FEED
+    // 5. SINGLE INSTAGRAM CAROUSEL POST (SWIPE LEFT/RIGHT)
     // ==========================================
     const projectsGrid = document.getElementById("projectsGrid");
+    const likedState = {};
+    const savedState = {};
 
-    function renderProjects(filter = "all") {
+    function renderSingleInstagramCarousel(filter = "all") {
         if (!projectsGrid || typeof projectsData === "undefined") return;
-        projectsGrid.innerHTML = "";
 
         const filtered = filter === "all"
             ? projectsData
             : projectsData.filter(p => p.category === filter);
 
-        filtered.forEach((project, idx) => {
-            const postCard = document.createElement("article");
-            postCard.className = "ig-post-card";
-            postCard.innerHTML = `
+        if (filtered.length === 0) return;
+
+        let currentIndex = 0;
+
+        // Placeholder SVG lokal jika screenshot belum ditaruh di assets/images/projects/
+        const createFallbackSVG = (title, category) => {
+            const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='800' height='600' viewBox='0 0 800 600'>
+                <defs>
+                    <linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'>
+                        <stop offset='0%' stop-color='#0f172a'/>
+                        <stop offset='100%' stop-color='#1e3a8a'/>
+                    </linearGradient>
+                </defs>
+                <rect width='800' height='600' fill='url(#g)'/>
+                <circle cx='400' cy='260' r='90' fill='none' stroke='#3b82f6' stroke-width='2' stroke-dasharray='6 6'/>
+                <text x='400' y='255' fill='#f8fafc' font-family='sans-serif' font-size='26' font-weight='bold' text-anchor='middle'>${title}</text>
+                <text x='400' y='290' fill='#93c5fd' font-family='sans-serif' font-size='16' text-anchor='middle'>${category} • Screenshot Preview</text>
+                <text x='400' y='345' fill='#64748b' font-family='sans-serif' font-size='13' text-anchor='middle'>Simpan screenshot ke: assets/images/projects/</text>
+            </svg>`;
+            return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+        };
+
+        projectsGrid.innerHTML = `
+            <article class="ig-single-post">
+                <!-- Header Akun -->
                 <div class="ig-post-header">
                     <div class="ig-user-info">
                         <div class="ig-avatar-ring">
-                            <img src="assets/images/profile.jpg" alt="${project.handle}" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80'">
+                            <img src="assets/images/profile.jpg" alt="hanif.dev" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80'">
                         </div>
                         <div>
-                            <div class="ig-username">${project.handle} <i data-lucide="badge-check" class="ig-verified"></i></div>
-                            <div class="ig-location">${project.categoryLabel}</div>
+                            <div class="ig-username">
+                                <span id="igHandle">${filtered[0].handle}</span>
+                                <i data-lucide="badge-check" class="ig-verified"></i>
+                            </div>
+                            <div class="ig-location" id="igCategory">${filtered[0].categoryLabel}</div>
                         </div>
                     </div>
-                    <a href="${project.demoUrl}" target="_blank" rel="noopener noreferrer" class="ig-ext-link" title="Lihat Repository / Demo">
+                    <a id="igDemoLink" href="${filtered[0].demoUrl}" target="_blank" rel="noopener noreferrer" class="ig-ext-link" title="Lihat Repository / Demo">
                         <i data-lucide="external-link" style="width:18px;"></i>
                     </a>
                 </div>
 
-                <div class="ig-media-box" data-id="${project.id}">
-                    <img src="${project.image}" alt="${project.title}" loading="lazy">
-                    <div class="ig-heart-burst">
-                        <i data-lucide="heart" style="width:64px; height:64px; fill:#ef4444; color:#ef4444;"></i>
+                <!-- Area Foto Swipeable ala Instagram -->
+                <div class="ig-carousel-viewport" id="igViewport">
+                    <div class="ig-slides-track" id="igSlidesTrack">
+                        ${filtered.map(proj => `
+                            <div class="ig-slide-item">
+                                <img src="${proj.image}" alt="${proj.title}" draggable="false" onerror="this.onerror=null; this.src='${createFallbackSVG(proj.title, proj.categoryLabel)}';">
+                            </div>
+                        `).join('')}
                     </div>
-                    <span class="ig-slide-badge">${idx + 1}/${filtered.length}</span>
+
+                    <!-- Indikator Slide Pojok Kanan Atas (1/10) -->
+                    <span class="ig-slide-badge" id="igSlideCounter">1/${filtered.length}</span>
+
+                    <!-- Tombol Panah Kiri & Kanan di Dalam Foto -->
+                    ${filtered.length > 1 ? `
+                        <button type="button" class="ig-inner-arrow prev hidden" id="igPrevSlide" aria-label="Foto Sebelumnya">
+                            <i data-lucide="chevron-left"></i>
+                        </button>
+                        <button type="button" class="ig-inner-arrow next" id="igNextSlide" aria-label="Foto Berikutnya">
+                            <i data-lucide="chevron-right"></i>
+                        </button>
+                    ` : ''}
+
+                    <!-- Animasi Love saat Double Tap -->
+                    <div class="ig-heart-burst" id="igHeartBurst">
+                        <i data-lucide="heart" style="width:72px; height:72px; fill:#ef4444; color:#ef4444;"></i>
+                    </div>
                 </div>
 
+                <!-- Bar Ikon Aksi + Dots Indikator IG -->
                 <div class="ig-actions">
                     <div class="ig-actions-left">
-                        <button class="ig-action-btn like-btn" aria-label="Like Project">
+                        <button type="button" class="ig-action-btn" id="igLikeBtn" aria-label="Like Project">
                             <i data-lucide="heart"></i>
                         </button>
-                        <a href="${project.demoUrl}" target="_blank" rel="noopener noreferrer" class="ig-action-btn" aria-label="Source Code">
+                        <a id="igCodeBtn" href="${filtered[0].demoUrl}" target="_blank" rel="noopener noreferrer" class="ig-action-btn" aria-label="Source Code">
                             <i data-lucide="code-2"></i>
                         </a>
                         <a href="#contact" class="ig-action-btn" aria-label="Diskusi Proyek">
                             <i data-lucide="send"></i>
                         </a>
                     </div>
-                    <button class="ig-action-btn bookmark-btn" aria-label="Simpan Proyek">
+
+                    <!-- Titik Indikator Slide di Tengah -->
+                    <div class="ig-dots" id="igDots">
+                        ${filtered.map((_, i) => `
+                            <button type="button" class="ig-dot ${i === 0 ? 'active' : ''}" data-index="${i}" aria-label="Slide ${i + 1}"></button>
+                        `).join('')}
+                    </div>
+
+                    <button type="button" class="ig-action-btn" id="igBookmarkBtn" aria-label="Simpan Proyek">
                         <i data-lucide="bookmark"></i>
                     </button>
                 </div>
 
-                <div class="ig-body">
-                    <div class="ig-likes"><span class="like-count">${project.likes}</span> suka</div>
+                <!-- Jumlah Suka, Caption & Hashtag yang Dinamis -->
+                <div class="ig-body" id="igCaptionBody">
+                    <div class="ig-likes"><span id="igLikeCount">${filtered[0].likes}</span> suka</div>
                     <p class="ig-caption">
-                        <strong>${project.title}</strong> — ${project.description}
+                        <strong id="igProjTitle">${filtered[0].title}</strong> — <span id="igProjDesc">${filtered[0].description}</span>
                     </p>
-                    <div class="ig-hashtags">
-                        ${project.tags.map(t => `<span class="ig-tag">#${t.replace(/\s+/g, '')}</span>`).join(' ')}
+                    <div class="ig-hashtags" id="igProjTags">
+                        ${filtered[0].tags.map(t => `<span class="ig-tag">#${t.replace(/\s+/g, '')}</span>`).join(' ')}
                     </div>
                 </div>
-            `;
-
-            projectsGrid.appendChild(postCard);
-        });
+            </article>
+        `;
 
         if (window.lucide) {
             lucide.createIcons();
         }
 
-        if (typeof gsap !== "undefined") {
-            gsap.fromTo(".ig-post-card",
-                { opacity: 0, scale: 0.92, x: 30 },
-                { opacity: 1, scale: 1, x: 0, duration: 0.5, stagger: 0.08, ease: "power2.out" }
-            );
+        const track = document.getElementById("igSlidesTrack");
+        const viewport = document.getElementById("igViewport");
+        const prevBtn = document.getElementById("igPrevSlide");
+        const nextBtn = document.getElementById("igNextSlide");
+        const counterEl = document.getElementById("igSlideCounter");
+        const dots = document.querySelectorAll(".ig-dot");
+
+        const handleEl = document.getElementById("igHandle");
+        const categoryEl = document.getElementById("igCategory");
+        const demoLinkEl = document.getElementById("igDemoLink");
+        const codeBtnEl = document.getElementById("igCodeBtn");
+        const likeBtn = document.getElementById("igLikeBtn");
+        const likeCountEl = document.getElementById("igLikeCount");
+        const bookmarkBtn = document.getElementById("igBookmarkBtn");
+        const titleEl = document.getElementById("igProjTitle");
+        const descEl = document.getElementById("igProjDesc");
+        const tagsEl = document.getElementById("igProjTags");
+        const captionBody = document.getElementById("igCaptionBody");
+        const heartBurst = document.getElementById("igHeartBurst");
+
+        function goToSlide(index) {
+            if (index < 0) index = 0;
+            if (index >= filtered.length) index = filtered.length - 1;
+            currentIndex = index;
+
+            const item = filtered[currentIndex];
+            track.style.transform = `translateX(-${currentIndex * 100}%)`;
+
+            // Update counter & dots
+            counterEl.textContent = `${currentIndex + 1}/${filtered.length}`;
+            dots.forEach((dot, i) => dot.classList.toggle("active", i === currentIndex));
+
+            // Sembunyikan panah kiri di slide pertama & panah kanan di slide terakhir (persis IG)
+            if (prevBtn) prevBtn.classList.toggle("hidden", currentIndex === 0);
+            if (nextBtn) nextBtn.classList.toggle("hidden", currentIndex === filtered.length - 1);
+
+            // Update info proyek
+            handleEl.textContent = item.handle;
+            categoryEl.textContent = item.categoryLabel;
+            demoLinkEl.href = item.demoUrl;
+            codeBtnEl.href = item.demoUrl;
+            titleEl.textContent = item.title;
+            descEl.textContent = item.description;
+            tagsEl.innerHTML = item.tags.map(t => `<span class="ig-tag">#${t.replace(/\s+/g, '')}</span>`).join(' ');
+
+            // Status Like & Bookmark per proyek
+            const isLiked = !!likedState[item.id];
+            const isSaved = !!savedState[item.id];
+            likeBtn.classList.toggle("liked", isLiked);
+            bookmarkBtn.classList.toggle("saved", isSaved);
+            likeCountEl.textContent = isLiked ? item.likes + 1 : item.likes;
+
+            if (window.Motion) {
+                Motion.animate(captionBody, { opacity: [0.4, 1], y: [6, 0] }, { duration: 0.25 });
+            }
         }
 
-        bindInstagramInteractions();
-    }
+        if (prevBtn) prevBtn.addEventListener("click", (e) => { e.stopPropagation(); goToSlide(currentIndex - 1); });
+        if (nextBtn) nextBtn.addEventListener("click", (e) => { e.stopPropagation(); goToSlide(currentIndex + 1); });
 
-    function bindInstagramInteractions() {
-        document.querySelectorAll(".ig-post-card").forEach(card => {
-            const likeBtn = card.querySelector(".like-btn");
-            const bookmarkBtn = card.querySelector(".bookmark-btn");
-            const mediaBox = card.querySelector(".ig-media-box");
-            const heartBurst = card.querySelector(".ig-heart-burst");
-            const countEl = card.querySelector(".like-count");
-
-            let liked = false;
-            let baseLikes = parseInt(countEl.textContent, 10);
-
-            function toggleLike(forceLike = false) {
-                if (forceLike && liked) return;
-                liked = forceLike ? true : !liked;
-                likeBtn.classList.toggle("liked", liked);
-                countEl.textContent = liked ? baseLikes + 1 : baseLikes;
-
-                if (window.Motion) {
-                    Motion.animate(likeBtn, { scale: [1, 1.35, 1] }, { duration: 0.35 });
-                }
-            }
-
-            likeBtn.addEventListener("click", () => toggleLike(false));
-
-            bookmarkBtn.addEventListener("click", () => {
-                bookmarkBtn.classList.toggle("saved");
-                if (window.Motion) {
-                    Motion.animate(bookmarkBtn, { scale: [1, 1.25, 1] }, { duration: 0.3 });
-                }
-            });
-
-            mediaBox.addEventListener("dblclick", () => {
-                toggleLike(true);
-                heartBurst.classList.add("active");
-                setTimeout(() => heartBurst.classList.remove("active"), 700);
+        dots.forEach(dot => {
+            dot.addEventListener("click", () => {
+                goToSlide(parseInt(dot.getAttribute("data-index"), 10));
             });
         });
+
+        // Like & Bookmark
+        function triggerLike(forceTrue = false) {
+            const item = filtered[currentIndex];
+            if (forceTrue && likedState[item.id]) return;
+            likedState[item.id] = forceTrue ? true : !likedState[item.id];
+
+            const isLiked = likedState[item.id];
+            likeBtn.classList.toggle("liked", isLiked);
+            likeCountEl.textContent = isLiked ? item.likes + 1 : item.likes;
+
+            if (window.Motion) {
+                Motion.animate(likeBtn, { scale: [1, 1.35, 1] }, { duration: 0.35 });
+            }
+        }
+
+        likeBtn.addEventListener("click", () => triggerLike(false));
+
+        bookmarkBtn.addEventListener("click", () => {
+            const item = filtered[currentIndex];
+            savedState[item.id] = !savedState[item.id];
+            bookmarkBtn.classList.toggle("saved", savedState[item.id]);
+
+            if (window.Motion) {
+                Motion.animate(bookmarkBtn, { scale: [1, 1.25, 1] }, { duration: 0.3 });
+            }
+        });
+
+        // Double Tap pada foto untuk Like
+        viewport.addEventListener("dblclick", () => {
+            triggerLike(true);
+            heartBurst.classList.add("active");
+            setTimeout(() => heartBurst.classList.remove("active"), 700);
+        });
+
+        // Touch & Mouse Swipe Gesture (Geser Jari / Mouse persis Instagram)
+        let startX = 0;
+        let currentTranslate = 0;
+        let isDragging = false;
+
+        function onDragStart(clientX) {
+            startX = clientX;
+            isDragging = true;
+            track.style.transition = "none";
+        }
+
+        function onDragMove(clientX) {
+            if (!isDragging) return;
+            const diff = clientX - startX;
+            const viewportWidth = viewport.offsetWidth;
+            currentTranslate = (-currentIndex * viewportWidth) + diff;
+            track.style.transform = `translateX(${currentTranslate}px)`;
+        }
+
+        function onDragEnd(clientX) {
+            if (!isDragging) return;
+            isDragging = false;
+            track.style.transition = "transform 0.38s cubic-bezier(0.25, 1, 0.5, 1)";
+            const diff = clientX - startX;
+
+            if (diff < -50 && currentIndex < filtered.length - 1) {
+                goToSlide(currentIndex + 1);
+            } else if (diff > 50 && currentIndex > 0) {
+                goToSlide(currentIndex - 1);
+            } else {
+                goToSlide(currentIndex);
+            }
+        }
+
+        viewport.addEventListener("touchstart", (e) => onDragStart(e.touches[0].clientX), { passive: true });
+        viewport.addEventListener("touchmove", (e) => onDragMove(e.touches[0].clientX), { passive: true });
+        viewport.addEventListener("touchend", (e) => onDragEnd(e.changedTouches[0].clientX));
+
+        viewport.addEventListener("mousedown", (e) => {
+            if (e.target.closest("button")) return;
+            onDragStart(e.clientX);
+        });
+        window.addEventListener("mousemove", (e) => onDragMove(e.clientX));
+        window.addEventListener("mouseup", (e) => onDragEnd(e.clientX));
+
+        // Sinkronkan tombol panah luar (jika ada di header controls)
+        const outerLeftBtn = document.getElementById("scrollLeftBtn");
+        const outerRightBtn = document.getElementById("scrollRightBtn");
+        if (outerLeftBtn) outerLeftBtn.onclick = () => goToSlide(currentIndex - 1);
+        if (outerRightBtn) outerRightBtn.onclick = () => goToSlide(currentIndex + 1);
+
+        if (typeof gsap !== "undefined") {
+            gsap.fromTo(".ig-single-post",
+                { opacity: 0, y: 20, scale: 0.97 },
+                { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "power2.out" }
+            );
+        }
     }
 
-    renderProjects("all");
+    renderSingleInstagramCarousel("all");
 
     const allFilterButtons = document.querySelectorAll(".filter-btn");
     allFilterButtons.forEach(btn => {
@@ -384,11 +544,7 @@
                 b.classList.toggle("active", b.getAttribute("data-filter") === filterValue);
             });
 
-            renderProjects(filterValue);
-
-            if (projectsGrid) {
-                projectsGrid.scrollTo({ left: 0, behavior: "smooth" });
-            }
+            renderSingleInstagramCarousel(filterValue);
 
             if (btn.closest(".hero-bottom-bar")) {
                 const projectSection = document.getElementById("projects");
@@ -398,50 +554,4 @@
             }
         });
     });
-
-    const scrollLeftBtn = document.getElementById("scrollLeftBtn");
-    const scrollRightBtn = document.getElementById("scrollRightBtn");
-
-    if (scrollLeftBtn && projectsGrid) {
-        scrollLeftBtn.addEventListener("click", () => {
-            projectsGrid.scrollBy({ left: -380, behavior: "smooth" });
-        });
-    }
-
-    if (scrollRightBtn && projectsGrid) {
-        scrollRightBtn.addEventListener("click", () => {
-            projectsGrid.scrollBy({ left: 380, behavior: "smooth" });
-        });
-    }
-
-    if (projectsGrid) {
-        let isDown = false;
-        let startX;
-        let scrollLeft;
-
-        projectsGrid.addEventListener("mousedown", (e) => {
-            isDown = true;
-            projectsGrid.classList.add("dragging");
-            startX = e.pageX - projectsGrid.offsetLeft;
-            scrollLeft = projectsGrid.scrollLeft;
-        });
-
-        projectsGrid.addEventListener("mouseleave", () => {
-            isDown = false;
-            projectsGrid.classList.remove("dragging");
-        });
-
-        projectsGrid.addEventListener("mouseup", () => {
-            isDown = false;
-            projectsGrid.classList.remove("dragging");
-        });
-
-        projectsGrid.addEventListener("mousemove", (e) => {
-            if (!isDown) return;
-            e.preventDefault();
-            const x = e.pageX - projectsGrid.offsetLeft;
-            const walk = (x - startX) * 1.6;
-            projectsGrid.scrollLeft = scrollLeft - walk;
-        });
-    }
 });
