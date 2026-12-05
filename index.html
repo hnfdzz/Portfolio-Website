@@ -4,31 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portfolio - Software Developer & Systems Engineer</title>
-    
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
-    
-    <!-- Lucide Icons CDN -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    
-    <!-- Three.js 3D Library CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
-    <!-- GSAP + ScrollTrigger CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-
-    <!-- Motion One (Framer Motion Vanilla JS Equivalent) CDN -->
     <script src="https://cdn.jsdelivr.net/npm/motion@10.18.0/dist/motion.js"></script>
-    
-    <!-- Custom Modular CSS -->
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-    <!-- NAVBAR HEADER -->
     <header>
         <div class="nav-container">
             <a href="#" class="logo">Dev<span>Portfolio</span></a>
@@ -51,7 +38,6 @@
         </div>
     </header>
 
-    <!-- HERO SECTION (WITH THREE.JS 3D PLANET BACKGROUND) -->
     <section id="hero" class="hero">
         <div id="canvas3dContainer"></div>
 
@@ -108,7 +94,6 @@
         </div>
     </section>
 
-    <!-- PROJECTS SECTION (INSTAGRAM-STYLE HORIZONTAL SCROLL FEED) -->
     <section id="projects">
         <div class="section-header gsap-reveal">
             <div class="section-badge">
@@ -119,7 +104,6 @@
             <p style="color: var(--text-muted);">Geser ke samping untuk melihat demo visual, arsitektur sistem, dan teknologi di balik setiap proyek.</p>
         </div>
 
-        <!-- Filter & Navigasi Carousel -->
         <div class="ig-feed-controls gsap-reveal">
             <div class="ig-filter-pills">
                 <button class="filter-btn active" data-filter="all">Semua</button>
@@ -137,15 +121,11 @@
             </div>
         </div>
 
-        <!-- Horizontal Scroll Container ala Instagram Feed -->
         <div class="ig-carousel-wrapper">
-            <div id="projectsGrid" class="ig-horizontal-track">
-                <!-- Di-render secara dinamis oleh js/projects.js & js/main.js -->
-            </div>
+            <div id="projectsGrid" class="ig-horizontal-track"></div>
         </div>
     </section>
 
-    <!-- EXPERIENCE SECTION -->
     <section id="experience">
         <div class="section-header gsap-reveal">
             <div class="section-badge">
@@ -171,7 +151,6 @@
         </div>
 
         <div class="experience-grid">
-            <!-- Pengalaman Kuliah: President University -->
             <div class="exp-card full-width-card gsap-reveal">
                 <div class="exp-card-header">
                     <span class="exp-tag tag-lead">President University</span>
@@ -206,7 +185,6 @@
                 </div>
             </div>
 
-            <!-- Pengalaman SMA: SMAIT Insantama Bogor -->
             <div class="exp-card full-width-card gsap-reveal">
                 <div class="exp-card-header">
                     <span class="exp-tag tag-lead">SMAIT Insantama Bogor</span>
@@ -236,7 +214,6 @@
         </div>
     </section>
 
-    <!-- ACHIEVEMENTS SECTION -->
     <section id="achievements">
         <div class="section-header gsap-reveal">
             <div class="section-badge">
@@ -277,19 +254,31 @@
         </div>
     </section>
 
-    <!-- ABOUT SECTION -->
     <section id="about">
+        <div class="section-header gsap-reveal">
+            <div class="section-badge">
+                <i data-lucide="user" style="width: 14px;"></i>
+                <span>Profil</span>
+            </div>
+            <h2 class="section-title">Tentang Saya</h2>
+            <p style="color: var(--text-muted);">Mengenal lebih dekat latar belakang, keahlian teknis, dan prinsip kerja saya dalam membangun perangkat lunak.</p>
+        </div>
+
         <div class="about-container gsap-reveal">
             <div class="about-left-card">
-                <div class="section-badge">
-                    <i data-lucide="user" style="width: 14px;"></i>
-                    <span>Profil</span>
+                <div>
+                    <div class="about-profile-header">
+                        <img src="assets/images/profile.jpg" alt="Hanif Abdurrahman" class="about-avatar" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'">
+                        <div>
+                            <h3 class="about-title">Hanif Abdurrahman</h3>
+                            <div class="about-subtitle">Software Developer & Systems Engineer</div>
+                        </div>
+                    </div>
+                    <p class="about-short-note">Mahasiswa Ilmu Komputer di President University yang berfokus pada pengembangan sistem berskala tinggi dan terstruktur.</p>
                 </div>
-                <h3 class="about-title">Tentang Saya</h3>
-                <div class="about-subtitle">Software Developer & Tech Enthusiast</div>
 
                 <div class="skills-mini-list">
-                    <div class="skills-label">Keahlian Utama:</div>
+                    <div class="skills-label">Tech Stack & Keahlian Utama</div>
                     <div class="skills-tags">
                         <span class="tag">JavaScript</span>
                         <span class="tag">TypeScript</span>
@@ -299,7 +288,7 @@
                         <span class="tag">Rust</span>
                         <span class="tag">C++</span>
                         <span class="tag">C</span>
-                        <span class="tag">HTML</span>
+                        <span class="tag">HTML5</span>
                         <span class="tag">PostgreSQL</span>
                         <span class="tag">Redis</span>
                     </div>
@@ -307,24 +296,35 @@
             </div>
 
             <div class="about-bio">
-                <p>Saya adalah seorang pengembang perangkat lunak dengan fokus pada pengembangan sistem fullstack, arsitektur microservices, serta embedded signal processing. Memiliki pengalaman kepemimpinan dalam organisasi dan latar belakang kompetisi debat nasional.</p>
-                
-                <div class="about-highlights">
-                    <div class="highlight-item">
-                        <i data-lucide="code" class="highlight-icon" style="width: 20px;"></i>
-                        <span>Clean & Structured Code</span>
-                    </div>
-                    <div class="highlight-item">
-                        <i data-lucide="layout" class="highlight-icon" style="width: 20px;"></i>
-                        <span>Modern Web Architecture</span>
-                    </div>
-                    <div class="highlight-item">
-                        <i data-lucide="zap" class="highlight-icon" style="width: 20px;"></i>
-                        <span>Signal & Fault Tolerance</span>
-                    </div>
-                    <div class="highlight-item">
-                        <i data-lucide="users" class="highlight-icon" style="width: 20px;"></i>
-                        <span>Leadership & Communication</span>
+                <div>
+                    <h4 class="about-bio-heading">Fokus Pengembangan & Pendekatan</h4>
+                    <p>Saya adalah seorang pengembang perangkat lunak dengan fokus pada pengembangan aplikasi web fullstack, arsitektur microservices, serta embedded signal processing. Saya menggabungkan fondasi algoritma yang kuat dengan pengalaman kepemimpinan organisasi serta komunikasi dari kompetisi debat nasional.</p>
+                    
+                    <div class="about-highlights">
+                        <div class="highlight-item">
+                            <div class="highlight-icon-box">
+                                <i data-lucide="code-2" class="highlight-icon" style="width: 18px;"></i>
+                            </div>
+                            <span>Clean & Structured Code</span>
+                        </div>
+                        <div class="highlight-item">
+                            <div class="highlight-icon-box">
+                                <i data-lucide="layers" class="highlight-icon" style="width: 18px;"></i>
+                            </div>
+                            <span>Modern Web Architecture</span>
+                        </div>
+                        <div class="highlight-item">
+                            <div class="highlight-icon-box">
+                                <i data-lucide="cpu" class="highlight-icon" style="width: 18px;"></i>
+                            </div>
+                            <span>Signal & Fault Tolerance</span>
+                        </div>
+                        <div class="highlight-item">
+                            <div class="highlight-icon-box">
+                                <i data-lucide="users" class="highlight-icon" style="width: 18px;"></i>
+                            </div>
+                            <span>Leadership & Communication</span>
+                        </div>
                     </div>
                 </div>
 
@@ -342,59 +342,67 @@
         </div>
     </section>
 
-    <!-- CONTACT SECTION -->
     <section id="contact">
         <div class="contact-container gsap-reveal">
             <div class="section-badge">
-                <i data-lucide="mail" style="width: 14px;"></i>
+                <i data-lucide="send" style="width: 14px;"></i>
                 <span>Komunikasi</span>
             </div>
             <h2 class="contact-title">Mari Bekerja Sama</h2>
-            <p class="contact-subtitle">Punya ide proyek menarik atau ingin berdiskusi seputar peluang kerja sama? Jangan ragu untuk menghubungi saya.</p>
+            <p class="contact-subtitle">Punya ide proyek menarik atau ingin berdiskusi seputar peluang kolaborasi? Hubungi saya secara langsung melalui WhatsApp, Email, atau kanal profesional berikut.</p>
 
             <div class="contact-cards-grid">
-                <a href="mailto:abdurrahmanhaniff39@gmail.com" class="contact-card">
-                    <div class="contact-card-icon">
-                        <i data-lucide="mail" style="width: 20px;"></i>
+                <a href="https://wa.me/62895324857327?text=Halo%20Hanif%2C%20saya%20tertarik%20untuk%20berdiskusi%20mengenai%20proyek%20/%20kerja%20sama." target="_blank" rel="noopener noreferrer" class="contact-card contact-card-wa">
+                    <div class="contact-card-icon wa-icon">
+                        <i data-lucide="message-circle" style="width: 22px;"></i>
                     </div>
                     <div class="contact-card-info">
-                        <span class="contact-label">Find My Email</span>
+                        <span class="contact-label">WhatsApp Pribadi</span>
+                        <span class="contact-value">+62 895-3248-57327</span>
+                    </div>
+                    <i data-lucide="arrow-up-right" class="contact-card-action" style="width: 18px;"></i>
+                </a>
+
+                <a href="mailto:abdurrahmanhaniff39@gmail.com" class="contact-card">
+                    <div class="contact-card-icon">
+                        <i data-lucide="mail" style="width: 22px;"></i>
+                    </div>
+                    <div class="contact-card-info">
+                        <span class="contact-label">Email</span>
                         <span class="contact-value">abdurrahmanhaniff39@gmail.com</span>
                     </div>
-                    <i data-lucide="chevron-right" class="contact-card-action" style="width: 18px;"></i>
+                    <i data-lucide="arrow-up-right" class="contact-card-action" style="width: 18px;"></i>
                 </a>
 
                 <a href="https://github.com/hnfdzz" target="_blank" rel="noopener noreferrer" class="contact-card">
                     <div class="contact-card-icon">
-                        <i data-lucide="github" style="width: 20px;"></i>
+                        <i data-lucide="github" style="width: 22px;"></i>
                     </div>
                     <div class="contact-card-info">
-                        <span class="contact-label">Github</span>
-                        <span class="contact-value">My Github</span>
+                        <span class="contact-label">GitHub</span>
+                        <span class="contact-value">github.com/hnfdzz</span>
                     </div>
-                    <i data-lucide="chevron-right" class="contact-card-action" style="width: 18px;"></i>
+                    <i data-lucide="arrow-up-right" class="contact-card-action" style="width: 18px;"></i>
                 </a>
 
                 <a href="https://www.linkedin.com/in/hanif-abdurrahman-243b4736a/" target="_blank" rel="noopener noreferrer" class="contact-card">
                     <div class="contact-card-icon">
-                        <i data-lucide="linkedin" style="width: 20px;"></i>
+                        <i data-lucide="linkedin" style="width: 22px;"></i>
                     </div>
                     <div class="contact-card-info">
                         <span class="contact-label">LinkedIn</span>
-                        <span class="contact-value">My Linkedin</span>
+                        <span class="contact-value">Hanif Abdurrahman</span>
                     </div>
-                    <i data-lucide="chevron-right" class="contact-card-action" style="width: 18px;"></i>
+                    <i data-lucide="arrow-up-right" class="contact-card-action" style="width: 18px;"></i>
                 </a>
             </div>
         </div>
     </section>
 
-    <!-- FOOTER -->
     <footer class="footer">
         <p>&copy; 2026 Hanif Hafidz Abdurrahman. Built with HTML5, CSS3, Three.js, GSAP & Motion.</p>
     </footer>
 
-    <!-- Custom Scripts -->
     <script src="js/projects.js"></script>
     <script src="js/main.js"></script>
 </body>
