@@ -1,5 +1,17 @@
 ﻿const projectsData = [
     {
+        id: "eyerish-ai",
+        title: "EyeRish-AI",
+        handle: "hanif.ai",
+        category: "ai",
+        categoryLabel: "AI & Data",
+        image: "assets/images/projects/eyerish-ai.png",
+        likes: 218,
+        description: "Aplikasi web prototipe berbasis Computer Vision & Deep Learning (EfficientNetB0) untuk skrining awal tingkat keparahan Diabetic Retinopathy (Grade 0–4 standar ICDR/ETDRS) melalui citra fundus retina, dilengkapi validasi piksel Canvas otomatis, animasi GSAP ScrollTrigger, serta arsitektur integrasi FastAPI.",
+        tags: ["React", "Tailwind CSS", "GSAP", "EfficientNetB0", "FastAPI", "Computer Vision"],
+        demoUrl: "https://github.com/hnfdzz/RoboFlow-AI"
+    },
+    {
         id: "spendwise",
         title: "SpendWise Studio",
         handle: "hanif.dev",
