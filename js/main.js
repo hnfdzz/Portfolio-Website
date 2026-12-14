@@ -704,11 +704,17 @@
 
                 <div class="ig-carousel-viewport" id="igViewport">
                     <div class="ig-slides-track" id="igSlidesTrack">
-                        ${filtered.map(proj => `
-                            <div class="ig-slide-item">
-                                <img src="${proj.image}" alt="${proj.title}" draggable="false" onerror="this.onerror=null; this.src='${createFallbackSVG(proj.title, proj.categoryLabel)}';">
-                            </div>
-                        `).join('')}
+                        ${filtered.map((proj, idx) => {
+                            const isVideo = /\.(mp4|webm|ogg)$/i.test(proj.image);
+                            return `
+                                <div class="ig-slide-item">
+                                    ${isVideo
+                                        ? `<video src="${proj.image}" ${idx === 0 ? 'autoplay' : ''} loop muted playsinline preload="metadata" style="width:100%; height:100%; object-fit:cover; display:block;"></video>`
+                                        : `<img src="${proj.image}" alt="${proj.title}" draggable="false" onerror="this.onerror=null; this.src='${createFallbackSVG(proj.title, proj.categoryLabel)}';">`
+                                    }
+                                </div>
+                            `;
+                        }).join('')}
                     </div>
 
                     <span class="ig-slide-badge" id="igSlideCounter">1/${filtered.length}</span>
@@ -807,6 +813,14 @@
 
             const item = filtered[currentIndex];
             track.style.transform = `translateX(-${currentIndex * 100}%)`;
+            track.querySelectorAll("video").forEach((vid) => {
+                const slideIdx = Array.from(track.children).indexOf(vid.parentElement);
+                if (slideIdx === currentIndex) {
+                    vid.play().catch(() => {});
+                } else {
+                    vid.pause();
+                }
+            });
 
             counterEl.textContent = `${currentIndex + 1}/${filtered.length}`;
             dots.forEach((dot, i) => dot.classList.toggle("active", i === currentIndex));
