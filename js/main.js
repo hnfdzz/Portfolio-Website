@@ -697,7 +697,7 @@
                             <div class="ig-location" id="igCategory">${filtered[0].categoryLabel}</div>
                         </div>
                     </div>
-                    <a id="igDemoLink" href="${filtered[0].demoUrl}" target="_blank" rel="noopener noreferrer" class="ig-ext-link" title="Lihat Repository / Demo">
+                    <a id="igDemoLink" href="${filtered[0].liveUrl || filtered[0].demoUrl}" target="_blank" rel="noopener noreferrer" class="ig-ext-link" title="${filtered[0].liveUrl ? 'Kunjungi Live Website' : 'Lihat Repository'}">
                         <i data-lucide="external-link" style="width:18px;"></i>
                     </a>
                 </div>
@@ -759,6 +759,12 @@
                     <div class="ig-hashtags" id="igProjTags">
                         ${filtered[0].tags.map(t => `<span class="ig-tag">#${t.replace(/\s+/g, '')}</span>`).join(' ')}
                     </div>
+                    <div id="igLiveBtnWrap" style="margin-top: 14px; display: ${filtered[0].liveUrl ? 'flex' : 'none'};">
+                        <a id="igLiveVisitBtn" href="${filtered[0].liveUrl || '#'}" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:7px; padding:8px 16px; border-radius:999px; background:linear-gradient(135deg, #2563eb, #3b82f6); color:#ffffff; font-size:0.84rem; font-weight:600; text-decoration:none; box-shadow:0 4px 14px rgba(37, 99, 235, 0.35); transition:transform 0.2s ease, box-shadow 0.2s ease;">
+                            <span>Kunjungi Website</span>
+                            <i data-lucide="arrow-up-right" style="width:16px; height:16px;"></i>
+                        </a>
+                    </div>
                 </div>
             </article>
         `;
@@ -816,8 +822,20 @@
 
             handleEl.textContent = item.handle;
             categoryEl.textContent = item.categoryLabel;
-            demoLinkEl.href = item.demoUrl;
+            demoLinkEl.href = item.liveUrl || item.demoUrl;
+            demoLinkEl.title = item.liveUrl ? "Kunjungi Live Website" : "Lihat Repository";
             codeBtnEl.href = item.demoUrl;
+
+            const liveBtnWrap = document.getElementById("igLiveBtnWrap");
+            const liveVisitBtn = document.getElementById("igLiveVisitBtn");
+            if (liveBtnWrap && liveVisitBtn) {
+                if (item.liveUrl) {
+                    liveBtnWrap.style.display = "flex";
+                    liveVisitBtn.href = item.liveUrl;
+                } else {
+                    liveBtnWrap.style.display = "none";
+                }
+            }
             titleEl.textContent = item.title;
             descEl.textContent = item.description;
             tagsEl.innerHTML = item.tags.map(t => `<span class="ig-tag">#${t.replace(/\s+/g, '')}</span>`).join(' ');
@@ -954,4 +972,5 @@
         });
     });
 });
+
 

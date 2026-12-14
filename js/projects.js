@@ -9,6 +9,7 @@
         likes: 218,
         description: "Aplikasi web prototipe berbasis Computer Vision & Deep Learning (EfficientNetB0) untuk skrining awal tingkat keparahan Diabetic Retinopathy (Grade 0–4 standar ICDR/ETDRS) melalui citra fundus retina, dilengkapi validasi piksel Canvas otomatis, animasi GSAP ScrollTrigger, serta arsitektur integrasi FastAPI.",
         tags: ["React", "Tailwind CSS", "GSAP", "EfficientNetB0", "FastAPI", "Computer Vision"],
+        liveUrl: "https://eyerish-ai.vercel.app/",
         demoUrl: "https://github.com/hnfdzz/RoboFlow-AI"
     },
     {
@@ -21,6 +22,7 @@
         likes: 142,
         description: "Aplikasi web penjelajah & pelacak keuangan fullstack dengan sistem autentikasi aman serta real-time financial insights.",
         tags: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "NextAuth"],
+        liveUrl: "https://spendwise-studio.vercel.app/",
         demoUrl: "https://github.com/hnfdzz"
     },
     {
@@ -33,6 +35,7 @@
         likes: 118,
         description: "Platform pemesanan kafe interaktif yang dilengkapi dengan sistem identitas visual empat warna kustom untuk UX optimal.",
         tags: ["Next.js", "TypeScript", "Tailwind CSS"],
+        liveUrl: "https://e-cafe-system-qm9b.vercel.app/",
         demoUrl: "https://github.com/hnfdzz"
     },
     {
