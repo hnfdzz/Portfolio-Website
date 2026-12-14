@@ -7,6 +7,64 @@
         gsap.registerPlugin(ScrollTrigger);
     }
 
+    // =========================================================================
+    // 1. LENIS SMOOTH SCROLL + SYNC DENGAN GSAP SCROLLTRIGGER
+    // =========================================================================
+    let lenis = null;
+    if (typeof Lenis !== "undefined") {
+        lenis = new Lenis({
+            duration: 1.15,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            direction: "vertical",
+            gestureDirection: "vertical",
+            smooth: true,
+            smoothTouch: false,
+            touchMultiplier: 1.8
+        });
+
+        if (typeof ScrollTrigger !== "undefined") {
+            lenis.on("scroll", ScrollTrigger.update);
+        }
+
+        if (typeof gsap !== "undefined") {
+            gsap.ticker.add((time) => {
+                lenis.raf(time * 1000);
+            });
+            gsap.ticker.lagSmoothing(0);
+        } else {
+            function raf(time) {
+                lenis.raf(time);
+                requestAnimationFrame(raf);
+            }
+            requestAnimationFrame(raf);
+        }
+    }
+
+    // Smooth scroll untuk semua link navigasi anchor (#projects, #experience, dll.)
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener("click", (e) => {
+            const targetId = anchor.getAttribute("href");
+            if (!targetId || targetId === "#") {
+                e.preventDefault();
+                if (lenis) lenis.scrollTo(0);
+                else window.scrollTo({ top: 0, behavior: "smooth" });
+                return;
+            }
+            const targetEl = document.querySelector(targetId);
+            if (targetEl) {
+                e.preventDefault();
+                if (lenis) {
+                    lenis.scrollTo(targetEl, { offset: -72, duration: 1.2 });
+                } else {
+                    targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+            }
+        });
+    });
+
+    // =========================================================================
+    // 2. GLOBAL STARFIELD & METEOR LAYER
+    // =========================================================================
     function initGlobalStarfieldAndMeteors() {
         const starCanvas = document.getElementById("globalStarsCanvas");
         if (!starCanvas) return;
@@ -123,6 +181,9 @@
 
     initGlobalStarfieldAndMeteors();
 
+    // =========================================================================
+    // 3. THREE.JS 3D WIREFRAME PLANET & ORBIT
+    // =========================================================================
     function init3DSpace() {
         const container = document.getElementById("canvas3dContainer");
         if (!container || typeof THREE === "undefined") return;
@@ -245,40 +306,276 @@
 
     init3DSpace();
 
+    // =========================================================================
+    // 4. GSAP + SCROLLTRIGGER (WORD-BY-WORD REVEAL & SECTION CHOREOGRAPHY)
+    // =========================================================================
+    function splitTextNodesToWords(element) {
+        if (!element || element.dataset.wordsSplit === "true") return [];
+        element.dataset.wordsSplit = "true";
+
+        const wordSpans = [];
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, {
+            acceptNode(node) {
+                if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+                const parent = node.parentElement;
+                if (parent && (parent.id === "heroInteractiveText" || parent.classList.contains("cursor-blink"))) {
+                    return NodeFilter.FILTER_REJECT;
+                }
+                return NodeFilter.FILTER_ACCEPT;
+            }
+        });
+
+        const textNodes = [];
+        let currentNode;
+        while ((currentNode = walker.nextNode())) {
+            textNodes.push(currentNode);
+        }
+
+        textNodes.forEach((textNode) => {
+            const tokens = textNode.nodeValue.split(/(\s+)/);
+            const frag = document.createDocumentFragment();
+
+            tokens.forEach((token) => {
+                if (!token) return;
+                if (/^\s+$/.test(token)) {
+                    frag.appendChild(document.createTextNode(token));
+                } else {
+                    const mask = document.createElement("span");
+                    mask.className = "word-mask";
+                    mask.style.display = "inline-block";
+                    mask.style.overflow = "hidden";
+                    mask.style.verticalAlign = "bottom";
+
+                    const inner = document.createElement("span");
+                    inner.className = "word-inner";
+                    inner.style.display = "inline-block";
+                    inner.style.willChange = "transform, opacity";
+                    inner.textContent = token;
+
+                    mask.appendChild(inner);
+                    frag.appendChild(mask);
+                    wordSpans.push(inner);
+                }
+            });
+
+            textNode.parentNode.replaceChild(frag, textNode);
+        });
+
+        return wordSpans;
+    }
+
     function initGSAPAnimations() {
         if (typeof gsap === "undefined") return;
 
-        gsap.from(".gsap-hero", {
-            y: 35,
+        // A. Hero Word-by-Word Reveal + Stagger Elements
+        const heroTitle = document.querySelector(".hero-title");
+        const heroWords = splitTextNodesToWords(heroTitle);
+
+        const heroTl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+        heroTl.from(".hero-badge", {
+            y: 22,
             opacity: 0,
-            duration: 0.9,
-            stagger: 0.14,
-            ease: "power3.out",
+            duration: 0.65,
             clearProps: "transform"
         });
 
-        if (typeof ScrollTrigger !== "undefined") {
-            gsap.utils.toArray(".gsap-reveal").forEach((elem) => {
-                gsap.fromTo(elem,
-                    { y: 45, opacity: 0 },
-                    {
-                        y: 0,
-                        opacity: 1,
-                        duration: 0.85,
-                        ease: "power3.out",
-                        scrollTrigger: {
-                            trigger: elem,
-                            start: "top 86%",
-                            toggleActions: "play none none reverse"
-                        }
+        if (heroWords.length > 0) {
+            heroTl.from(heroWords, {
+                yPercent: 115,
+                opacity: 0,
+                rotateZ: 2,
+                duration: 0.75,
+                stagger: 0.045,
+                clearProps: "transform"
+            }, "-=0.35");
+        }
+
+        heroTl.from([".hero-subtitle", ".hero-card", ".hero-bottom-bar"], {
+            y: 28,
+            opacity: 0,
+            duration: 0.75,
+            stagger: 0.12,
+            clearProps: "transform"
+        }, "-=0.4");
+
+        if (typeof ScrollTrigger === "undefined") return;
+
+        // B. Judul Section & Contact Muncul Per Kata Saat Di-scroll
+        const headingTargets = document.querySelectorAll(".section-title, .contact-title");
+        headingTargets.forEach((heading) => {
+            const words = splitTextNodesToWords(heading);
+            if (words.length === 0) return;
+
+            gsap.fromTo(words,
+                { yPercent: 115, opacity: 0 },
+                {
+                    yPercent: 0,
+                    opacity: 1,
+                    duration: 0.7,
+                    stagger: 0.055,
+                    ease: "power3.out",
+                    scrollTrigger: {
+                        trigger: heading,
+                        start: "top 88%",
+                        toggleActions: "play none none reverse"
                     }
-                );
-            });
+                }
+            );
+        });
+
+        // C. Badge, Subjudul, Filter Bar, & Stats Bar Muncul Saat Di-scroll
+        const scrollBlocks = document.querySelectorAll(
+            ".section-badge, .section-header > p, .contact-subtitle, .ig-feed-controls, .exp-stats-bar"
+        );
+        scrollBlocks.forEach((el) => {
+            gsap.fromTo(el,
+                { y: 28, opacity: 0 },
+                {
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.75,
+                    ease: "power3.out",
+                    scrollTrigger: {
+                        trigger: el,
+                        start: "top 88%",
+                        toggleActions: "play none none reverse"
+                    }
+                }
+            );
+        });
+
+        // D. About Container Split Reveal
+        const aboutLeft = document.querySelector(".about-left-card");
+        const aboutBio = document.querySelector(".about-bio");
+        if (aboutLeft && aboutBio) {
+            gsap.fromTo([aboutLeft, aboutBio],
+                { y: 36, opacity: 0 },
+                {
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.85,
+                    stagger: 0.16,
+                    ease: "power3.out",
+                    scrollTrigger: {
+                        trigger: ".about-container",
+                        start: "top 84%",
+                        toggleActions: "play none none reverse"
+                    }
+                }
+            );
         }
     }
 
     initGSAPAnimations();
 
+    // =========================================================================
+    // 5. MOTION ONE (CARD ENTRANCE & SPRING HOVER MICRO-INTERACTIONS)
+    // =========================================================================
+    function initMotionInteractions() {
+        if (!window.Motion) return;
+        const { animate, inView, hover, press } = window.Motion;
+
+        // A. Animasi Masuk Card Pengalaman & Prestasi Saat Terlihat
+        document.querySelectorAll(".exp-card").forEach((card, idx) => {
+            card.style.opacity = "0";
+            inView(card, () => {
+                animate(
+                    card,
+                    { opacity: [0, 1], y: [34, 0], scale: [0.985, 1] },
+                    {
+                        duration: 0.65,
+                        delay: Math.min(idx * 0.08, 0.24),
+                        easing: [0.22, 1, 0.36, 1]
+                    }
+                );
+
+                // Stagger role badges di dalam masing-masing card
+                const badges = card.querySelectorAll(".role-badge");
+                if (badges.length > 0) {
+                    badges.forEach((badge, bIdx) => {
+                        animate(
+                            badge,
+                            { opacity: [0, 1], x: [-16, 0] },
+                            {
+                                duration: 0.5,
+                                delay: 0.18 + bIdx * 0.07,
+                                easing: [0.22, 1, 0.36, 1]
+                            }
+                        );
+                    });
+                }
+            }, { margin: "-60px" });
+
+            // Spring hover halus pada card pengalaman
+            hover(card, () => {
+                animate(card, { y: -4 }, { duration: 0.28, easing: [0.22, 1, 0.36, 1] });
+                return () => animate(card, { y: 0 }, { duration: 0.28, easing: [0.22, 1, 0.36, 1] });
+            });
+        });
+
+        // B. Hover Micro-Interaction pada Role Badges
+        document.querySelectorAll(".role-badge").forEach((badge) => {
+            hover(badge, () => {
+                animate(badge, { x: 5 }, { duration: 0.22, easing: "ease-out" });
+                return () => animate(badge, { x: 0 }, { duration: 0.22, easing: "ease-out" });
+            });
+        });
+
+        // C. Animasi Masuk & Hover pada Contact Cards
+        const contactGrid = document.querySelector(".contact-cards-grid");
+        if (contactGrid) {
+            const contactCards = contactGrid.querySelectorAll(".contact-card");
+            contactCards.forEach((c) => { c.style.opacity = "0"; });
+
+            inView(contactGrid, () => {
+                contactCards.forEach((cCard, i) => {
+                    animate(
+                        cCard,
+                        { opacity: [0, 1], y: [26, 0], scale: [0.96, 1] },
+                        {
+                            duration: 0.55,
+                            delay: i * 0.09,
+                            easing: [0.22, 1, 0.36, 1]
+                        }
+                    );
+                });
+            }, { margin: "-50px" });
+
+            contactCards.forEach((cCard) => {
+                hover(cCard, () => {
+                    animate(cCard, { y: -5, scale: 1.015 }, { duration: 0.25, easing: [0.22, 1, 0.36, 1] });
+                    return () => animate(cCard, { y: 0, scale: 1 }, { duration: 0.25, easing: [0.22, 1, 0.36, 1] });
+                });
+                press(cCard, () => {
+                    animate(cCard, { scale: 0.98 }, { duration: 0.12 });
+                    return () => animate(cCard, { scale: 1.015 }, { duration: 0.15 });
+                });
+            });
+        }
+
+        // D. Animasi Masuk & Hover pada Stat Cards & Hero Profile Card
+        document.querySelectorAll(".stat-card, .hero-card").forEach((card) => {
+            hover(card, () => {
+                animate(card, { y: -4, scale: 1.02 }, { duration: 0.24, easing: [0.22, 1, 0.36, 1] });
+                return () => animate(card, { y: 0, scale: 1 }, { duration: 0.24, easing: [0.22, 1, 0.36, 1] });
+            });
+        });
+
+        // E. Tactile Press pada Filter Pills & Tombol Utama
+        document.querySelectorAll(".filter-btn, .btn-primary, .ig-arrow-btn").forEach((btn) => {
+            press(btn, () => {
+                animate(btn, { scale: 0.94 }, { duration: 0.1 });
+                return () => animate(btn, { scale: 1 }, { duration: 0.18 });
+            });
+        });
+    }
+
+    initMotionInteractions();
+
+    // =========================================================================
+    // 6. TYPEWRITER HERO TEXT
+    // =========================================================================
     const interactiveText = document.getElementById("heroInteractiveText");
     if (interactiveText) {
         const words = JSON.parse(interactiveText.getAttribute("data-words") || '["Fullstack Web"]');
@@ -313,6 +610,9 @@
         setTimeout(typeLoop, 2200);
     }
 
+    // =========================================================================
+    // 7. NAVBAR SCROLL HIDE/SHOW & THEME TOGGLE
+    // =========================================================================
     const headerElement = document.querySelector("header");
     if (headerElement) {
         let lastScrollY = window.scrollY;
@@ -347,6 +647,9 @@
         });
     }
 
+    // =========================================================================
+    // 8. PROJECT CAROUSEL FEED + MOTION CARD ENTRANCE & HOVER
+    // =========================================================================
     const projectsGrid = document.getElementById("projectsGrid");
     const likedState = {};
     const savedState = {};
@@ -462,6 +765,19 @@
 
         if (window.lucide) {
             lucide.createIcons();
+        }
+
+        const singlePostCard = projectsGrid.querySelector(".ig-single-post");
+        if (window.Motion && singlePostCard) {
+            Motion.animate(
+                singlePostCard,
+                { opacity: [0, 1], y: [24, 0], scale: [0.97, 1] },
+                { duration: 0.5, easing: [0.22, 1, 0.36, 1] }
+            );
+            Motion.hover(singlePostCard, () => {
+                Motion.animate(singlePostCard, { y: -4 }, { duration: 0.28, easing: [0.22, 1, 0.36, 1] });
+                return () => Motion.animate(singlePostCard, { y: 0 }, { duration: 0.28, easing: [0.22, 1, 0.36, 1] });
+            });
         }
 
         const track = document.getElementById("igSlidesTrack");
@@ -607,11 +923,8 @@
         if (outerLeftBtn) outerLeftBtn.onclick = () => goToSlide(currentIndex - 1);
         if (outerRightBtn) outerRightBtn.onclick = () => goToSlide(currentIndex + 1);
 
-        if (typeof gsap !== "undefined") {
-            gsap.fromTo(".ig-single-post",
-                { opacity: 0, y: 20, scale: 0.97 },
-                { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "power2.out" }
-            );
+        if (typeof ScrollTrigger !== "undefined") {
+            ScrollTrigger.refresh();
         }
     }
 
@@ -631,9 +944,13 @@
             if (btn.closest(".hero-bottom-bar")) {
                 const projectSection = document.getElementById("projects");
                 if (projectSection) {
-                    projectSection.scrollIntoView({ behavior: "smooth", block: "start" });
+                    if (lenis) {
+                        lenis.scrollTo(projectSection, { offset: -72, duration: 1.2 });
+                    } else {
+                        projectSection.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }
                 }
             }
         });
     });
-})
+});

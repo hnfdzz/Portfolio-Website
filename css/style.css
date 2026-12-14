@@ -2,3 +2,6 @@
 @import url('navbar.css');
 @import url('hero.css');
 @import url('sections.css');
+
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
